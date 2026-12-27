@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Snowflake diary</title>
+<meta name="claude:search" content="An interactive snowflake grower. Draw a path through a winter cloud, or type a name, and watch a physically modelled snow crystal grow from the weather along that path. Point at any part of the crystal to see the air that made it. Deep teal night page with pale ice crystals and a red path. Also: snow crystal simulator, Nakaya diagram, generative art toy.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600&family=Young+Serif&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#06303a;--deep:#04222a;--ink:#eef9f8;--soft:#a9cfd2;--red:#ff5a4f;--line:#2b5f69}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Young Serif",Georgia,serif;font-weight:400;line-height:1.08;margin:0;text-wrap:balance}
+h1{font-size:clamp(32px,4.6vw,50px)}h2{font-size:clamp(24px,3vw,32px)}p{margin:0;max-width:62ch}
+.in{max-width:1240px;margin:auto;padding:clamp(20px,3vw,40px) max(4vw,16px)}
+#top{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:clamp(18px,3vw,48px);align-items:center}
+#sky{position:relative;aspect-ratio:1;background:radial-gradient(circle,#12606d 0,#0a414d 42%,transparent 70%)}
+#sky canvas{position:absolute;inset:0;width:100%;height:100%}#ice{cursor:crosshair}#ring{pointer-events:none}
+#side{display:grid;gap:14px}#side>p{color:var(--soft)}
+#box{position:relative;background:var(--deep);aspect-ratio:6/4.4}
+#box canvas{position:absolute;inset:0;width:100%;height:100%}#path{touch-action:none;cursor:crosshair}
+.ax{display:flex;justify-content:space-between;color:var(--soft);font-size:14px;line-height:1.3}
+#deg{position:relative}#deg span:nth-child(2){position:absolute;left:41.7%;transform:translateX(-50%)}
+#say{min-height:3.1em;color:var(--ink)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:end}
+button,input{font:inherit;min-height:44px;border-radius:4px;color:var(--ink)}
+button{background:none;border:1px solid #5f949c;padding:0 16px;cursor:pointer}button:hover{background:#0d4450}button:disabled{opacity:.45;cursor:default}
+.go{background:var(--red);border-color:var(--red);color:#2a0300;font-weight:600}.go:hover{background:#ff7a70}
+label{flex:1 1 170px;font-size:14px;color:var(--soft)}input{display:block;width:100%;background:var(--deep);border:1px solid #5f949c;padding:0 12px;margin-top:4px}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+#shelf{background:var(--deep)}#cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:20px 14px;margin-top:20px}
+.card{position:relative;max-width:220px;width:100%;justify-self:center}.card>button:first-child{display:block;width:100%;height:auto;border:0;padding:0 0 6px;text-align:center;line-height:1.3;overflow-wrap:anywhere}
+.card img{display:block;width:100%;aspect-ratio:1}.card .x{position:absolute;top:0;right:0;width:44px;padding:0;border:0;color:var(--soft)}
+#how{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:28px clamp(24px,4vw,56px)}#how h2{margin-bottom:10px}
+#how a{color:inherit}
+@media(max-width:619px){#top{grid-template-columns:minmax(0,1fr)}#sky{margin-inline:-8px}}
+</style></head><body>
+<main>
+<section class="in" id="top">
+ <div id="sky"><canvas id="ice" role="img" aria-label="A six-sided snow crystal growing from the path on the chart"></canvas><canvas id="ring"></canvas></div>
+ <div id="side">
+  <h1>Snowflake diary</h1>
+  <p>A snowflake’s shape records the air it fell through. Draw a fall across the cloud and grow the flake it would make.</p>
+  <div><div class="ax"><span>Humid air</span></div>
+  <div id="box"><canvas id="map"></canvas><canvas id="path" role="img" aria-label="Chart of cloud weather, warmer to colder left to right, dry to humid bottom to top. Draw on it with a pointer, or use a name or the examples below."></canvas></div>
+  <div class="ax" id="deg"><span>−10 °C, dry</span><span>−15</span><span>−22 °C</span></div></div>
+  <p id="say" aria-live="off"></p>
+  <form class="row" id="f"><label for="name">Or let a name choose the path<input id="name" maxlength="40" autocomplete="off" placeholder="Type any word"></label><button class="go">Grow it</button></form>
+  <div class="row"><button id="skip">Finish now</button><button id="undo" disabled>Undo</button><button id="keep" disabled>Keep this one</button></div>
+ </div>
+</section>
+<section id="shelf"><div class="in"><h2>Six falls to try</h2><div id="cards"></div></div></section>
+<section class="in" id="how">
+ <div><h2>Why the weather shows</h2><p>Near −15 °C in humid air, corners race ahead of edges and sprout ferns. In drier air the edges catch up and fill in as flat plates. All six arms meet the same air at the same moment, so they match.</p></div>
+ <div><h2>What’s real here</h2><p>Nothing is drawn by hand. Vapour spreads, freezes and melts cell by cell, following <a href="https://mk.bcgsc.ca/snowflakes/paper/modeling-snow-crystal-growth-2.pdf">Gravner and Griffeath’s snow crystal model</a>. How the chart’s weather sets that model was tuned by eye. The chart starts at −10 °C because warmer air can grow needles and columns, which a flat model can’t show.</p></div>
+ <div><h2>A letter from the sky</h2><p>Ukichiro Nakaya grew the first artificial snow crystals in Hokkaido in 1936, then charted which weather makes which shape. He called snow crystals letters sent from heaven. This page lets you write one.</p></div>
+</section>
+</main>
+<script src="sim.js"></script><script src="falls.js"></script>
+<script>{
+const $=i=>document.getElementById(i),R=300,TIP=250,W=900,VIEW=262,sim=makeSim(R),calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const NS=FALLS.map((f,i)=>({name:f[0],p:f[1],img:`thumbs/${i}.webp`}));
+let path=[],title='',done=false,hist=[],spot=null,drawing=null;
+// ---- path
+const along=p=>{const L=[0];for(let i=1;i<p.length;i++)L.push(L[i-1]+Math.hypot(p[i][0]-p[i-1][0],p[i][1]-p[i-1][1]));const all=L[L.length-1];
+  return u=>{if(!all)return p[0];u=Math.min(1,u)*all;let i=1;while(i<p.length-1&&L[i]<u)i++;const k=(u-L[i-1])/(L[i]-L[i-1]||1);return[0,1].map(j=>p[i-1][j]+k*(p[i][j]-p[i-1][j]))}};
+let at=()=>[.4,.9];
+const smooth=p=>{for(let n=0;n<3&&p.length>2;n++){const o=[p[0]];for(let i=0;i<p.length-1;i++){const[a,b]=[p[i],p[i+1]];o.push([.75*a[0]+.25*b[0],.75*a[1]+.25*b[1]],[.25*a[0]+.75*b[0],.25*a[1]+.75*b[1]])}o.push(p[p.length-1]);p=o}return p};
+const fromName=s=>{let h=2166136261;for(const c of s)h=Math.imul(h^c.codePointAt(0),16777619);const r=()=>{h=h+0x6D2B79F5|0;let t=Math.imul(h^h>>>15,1|h);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+  const n=4+Math.floor(r()*3),p=[];let wet=r()<.5;for(let i=0;i<n;i++){p.push(wet?[.25+.35*r(),.65+.3*r()]:[.05+.9*r(),.08+.4*r()]);wet=r()<.75?!wet:wet}return p};
+// ---- crystal picture: each pixel blends three lattice cells
+const mkView=(S,sm,view)=>{const I=new Int32Array(S*S*3).fill(-1),K=new Float32Array(S*S*3),k=2*view/S;
+  for(let y=0,o=0;y<S;y++)for(let x=0;x<S;x++,o+=3){const X=(y+.5-S/2)*k,Y=(x+.5-S/2)*k,z=Y/.8660254,q=X-z/2,zi=Math.floor(z),qi=Math.floor(q),a=q-qi,b=z-zi;
+    const c=a+b<1?[[qi,zi,1-a-b],[qi+1,zi,a],[qi,zi+1,b]]:[[qi+1,zi+1,a+b-1],[qi,zi+1,1-a],[qi+1,zi,1-b]];
+    c.forEach(([u,v,w],n)=>{I[o+n]=sm.idx(u,v);K[o+n]=w});if(I[o]<0||I[o+1]<0||I[o+2]<0)I[o]=-1}
+  const H=new Float32Array(S*S),A=new Float32Array(S*S),im=new ImageData(S,S),C=new Float32Array(sm.N);
+  return cv=>{cv.width!==S&&(cv.width=cv.height=S);const{a,c,nb}=sm,px=im.data;
+    for(let i=0,j=0;i<sm.N;i++,j+=6){if(!a[i]){C[i]=0;continue}let s=2*Math.min(c[i],3),n=2;for(let q=j;q<j+6;q++)if(a[nb[q]]){s+=Math.min(c[nb[q]],3);n++}C[i]=s/n}
+    const r=Math.min(S/2,Math.ceil((sm.tip+4)/k)),lo=S/2-r,hi=S/2+r;px.fill(0);
+    for(let y=lo;y<hi;y++)for(let p=y*S+lo,o=p*3,e=y*S+hi;p<e;p++,o+=3){if(I[o]<0){A[p]=H[p]=0;continue}const i=I[o],j=I[o+1],l=I[o+2],u=K[o],v=K[o+1],w=K[o+2];A[p]=a[i]*u+a[j]*v+a[l]*w;H[p]=C[i]*u+C[j]*v+C[l]*w}
+    for(let y=lo+1;y<hi;y++)for(let p=y*S+lo+1,e=y*S+hi;p<e;p++){const cov=A[p];if(cov<.3)continue;
+      const al=Math.min(1,(cov-.3)*2.6),sl=(H[p]-H[p-1]+H[p]-H[p-S])/k,h=Math.min(1,Math.max(0,(H[p]-.5)/1.6)),li=Math.max(-.6,Math.min(.75,sl*1.1)),t=.52+.36*h+li*.5,warm=li<0?-li:0,o=p*4;
+      px[o]=255*Math.min(1,.13+.9*t*t+.45*warm);px[o+1]=255*Math.min(1,.3+.75*t);px[o+2]=255*Math.min(1,.4+.66*t);px[o+3]=255*al*Math.min(1,.8+.25*h)}
+    cv.getContext('2d').putImageData(im,0,0)}};
+const paint=mkView(W,sim,VIEW);
+// ---- chart: a small crystal grown in each kind of air
+const fit=cv=>{const r=cv.getBoundingClientRect(),d=Math.min(2,devicePixelRatio||1);cv.width=r.width*d;cv.height=r.height*d;const g=cv.getContext('2d');g.scale(d,d);return[g,r.width,r.height]};
+const tiles=[],small=makeSim(64),tile=mkView(110,small,46);
+const grid=()=>{const[g,w,h]=fit($('map')),a=w/6,b=h/4,s=Math.min(a,b)*.94;g.globalAlpha=.5;tiles.forEach((t,i)=>g.drawImage(t,(i%6+.5)*a-s/2,((i/6|0)+.5)*b-s/2,s,s))};
+const moreTiles=()=>{if(tiles.length>23)return;const i=tiles.length,P=air((i%6+.5)/6,1-((i/6|0)+.5)/4);small.reset(P.rho);while(small.tip<40&&small.steps<9000)small.step(P);const cv=document.createElement('canvas');tile(cv);tiles.push(cv);grid();setTimeout(moreTiles,0)};
+const chart=()=>{const[g,w,h]=fit($('path')),X=p=>[p[0]*(w-16)+8,(1-p[1])*(h-16)+8],line=(pts,c,l)=>{g.beginPath();pts.forEach((p,i)=>g[i?'lineTo':'moveTo'](...X(p)));g.strokeStyle=c;g.lineWidth=l;g.stroke()};
+  g.lineCap=g.lineJoin='round';const dot=(p,r,c)=>{g.beginPath();g.arc(...X(p),r,0,7);g.fillStyle=c;g.fill()};
+  if(drawing){line(drawing,'#ff5a4f',4);dot(drawing[0],6,'#ff5a4f');return}
+  line(path,'#04222a',9);line(path,'#a8443f',3);const u=Math.min(1,sim.tip/TIP),n=80,pts=[];for(let i=0;i<=n;i++)pts.push(at(u*i/n));line(pts,'#ff5a4f',4.5);dot(path[0],6,'#ff5a4f');
+  dot(at(spot??u),10,'#04222a');dot(at(spot??u),7,'#fff')};
+const words=u=>{const[x,y]=at(u);return`−${(10+12*x).toFixed(1)} °C in ${y>.72?'very humid':y>.45?'humid':y>.22?'fairly dry':'dry'} air`};
+const say=()=>{$('say').textContent=drawing?'Lift to let it fall.':spot!=null?`This part froze at ${words(spot)}, ${spot<.02?'right at the start':'when the flake was '+Math.round(spot*100)+'% of its final size'}.`:done?`${title||'Your fall'}: finished. Point at the crystal to read its diary.`:`Growing at ${words(sim.tip/TIP)}.`};
+const ring=()=>{const[g,w]=fit($('ring'));if(spot==null)return;const r=Math.max(3,spot*TIP/VIEW*w/2);g.beginPath();for(let i=0;i<=6;i++){const t=i*Math.PI/3+Math.PI/2;g.lineTo(w/2+r*Math.cos(t),w/2+r*Math.sin(t))}g.strokeStyle='#ff5a4f';g.lineWidth=2;g.stroke()};
+const show=()=>{chart();say();ring()};
+// ---- growing
+let frame=0;
+const run=ms=>{const t=performance.now();while(sim.tip<TIP){const u=sim.tip/TIP,P=air(...at(u));for(let n=0;n<12&&sim.tip<TIP;n++)for(const i of sim.step(P))sim.born[i]=u;if(performance.now()-t>ms)break}
+  if(sim.tip>=TIP){done=true;$('skip').disabled=true;$('keep').disabled=false}};
+let fast=calm;
+const loop=()=>{if(!done){run(fast?28:11);if(done||(!fast&&frame++%3===0))paint($('ice'));if(done||frame%3===0||fast)show()}requestAnimationFrame(loop)};
+const start=(p,name,o={})=>{if(path.length&&!o.back)hist.push([path,title]);$('undo').disabled=!hist.length;path=p;title=name;at=along(p);spot=null;done=false;fast=calm;sim.reset(air(...at(0)).rho);$('skip').disabled=false;$('keep').disabled=true;if(!o.quiet)$('sky').scrollIntoView({block:'nearest',behavior:calm?'auto':'smooth'});if(!calm)run(120);paint($('ice'));show()};
+const grow=s=>{const key=s.trim().normalize('NFC').toLowerCase();if(!key)return;start(smooth(fromName(key)),s.trim())};
+// ---- shelf
+let kept=[];try{kept=JSON.parse(localStorage.getItem('snowflakes')||'[]')}catch{}
+const save=()=>{try{localStorage.setItem('snowflakes',JSON.stringify(kept))}catch{}};
+const shelf=()=>{$('cards').replaceChildren(...[...kept.map(k=>({...k,mine:1})),...NS].map((k,i)=>{const d=document.createElement('div'),b=document.createElement('button'),m=new Image();d.className='card';m.src=k.img;m.alt='';b.append(m,k.name);b.onclick=()=>start(k.mine?k.p:smooth(k.p),k.name);d.append(b);
+  if(k.mine){const x=document.createElement('button');x.className='x';x.textContent='×';x.setAttribute('aria-label','Remove '+k.name);x.onclick=()=>{kept.splice(i,1);save();shelf()};d.append(x)}return d}));
+  document.querySelector('#shelf h2').textContent=kept.length?'Your flakes, and six falls to try':'Six falls to try'};
+const thumb=()=>{const c=document.createElement('canvas');c.width=c.height=280;const g=c.getContext('2d');g.imageSmoothingQuality='high';g.drawImage($('ice'),0,0,280,280);return c.toDataURL('image/webp',.8)};
+$('keep').onclick=()=>{kept.unshift({name:title||'My fall',p:path.map(q=>q.map(v=>+v.toFixed(4))),img:thumb()});kept.length=Math.min(kept.length,18);save();shelf();$('keep').disabled=true};
+$('skip').onclick=()=>{fast=true};$('undo').onclick=()=>{const h=hist.pop();if(h)start(...h,{back:1})};
+$('f').onsubmit=e=>{e.preventDefault();grow($('name').value)};
+// ---- pointing and drawing
+const pc=$('path'),pt=e=>{const r=pc.getBoundingClientRect(),c=v=>Math.max(0,Math.min(1,v));return[c((e.clientX-r.left-8)/(r.width-16)),c(1-(e.clientY-r.top-8)/(r.height-16))]};
+pc.onpointerdown=e=>{if(e.button)return;pc.setPointerCapture(e.pointerId);drawing=[pt(e)];show()};
+pc.onpointermove=e=>{if(!drawing)return;const p=pt(e),q=drawing[drawing.length-1];if(Math.hypot(p[0]-q[0],p[1]-q[1])>.012){drawing.push(p);chart()}};
+pc.onpointerup=()=>{if(!drawing)return;const p=drawing;drawing=null;start(p,'')};pc.onpointercancel=()=>{drawing=null;show()};
+$('ice').onpointermove=$('ice').onpointerdown=e=>{const r=$('ice').getBoundingClientRect(),k=2*VIEW/r.width,X=(e.clientY-r.top-r.height/2)*k,Y=(e.clientX-r.left-r.width/2)*k,z=Y/.8660254,q=X-z/2;
+  let x=Math.round(q),w=Math.round(z),y=Math.round(-q-z);const dx=Math.abs(x-q),dw=Math.abs(w-z),dy=Math.abs(y+q+z);if(dx>dw&&dx>dy)x=-w-y;else if(dw>dy)w=-x-y;
+  const i=sim.idx(x,w);spot=i>=0&&sim.a[i]?sim.born[i]:null;show()};
+$('ice').onpointerleave=e=>{if(e.pointerType==='mouse'){spot=null;show()}};
+const ro=new ResizeObserver(()=>{grid();show()});
+const boot=s=>{shelf();if(s?.path?.length){start(s.path,s.title,{quiet:1});$('name').value=s.word||''}else start(smooth(NS[5].p),NS[5].name,{quiet:1});ro.observe($('box'));ro.observe($('sky'));moreTiles();loop()};
+const hot=window.claude?.hot;hot?.snapshot?.(()=>({path,title,word:$('name').value}));hot?.ready?hot.ready(boot):boot(hot?.data);
+}</script></body></html>
